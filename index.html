@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Income Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    :root {
+      --primary-color: #007BFF;
+      --success-color: #28a745;
+      --error-color: #dc3545;
+      --bg-light: #f9f9f9;
+      --bg-white: #fff;
+      --text-dark: #222;
+      --text-muted: #666;
+      --border-color: #ddd;
+      --font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0; padding: 0;
+      height: 100vh;
+      font-family: var(--font-family);
+      background: var(--bg-light);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px;
+      color: var(--text-dark);
+    }
+
+    #app {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-white);
+      border-radius: 10px;
+      box-shadow: 0 6px 15px rgb(0 0 0 / 0.1);
+      padding: 30px 24px 28px;
+      overflow-y: auto;
+      min-height: 80vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h2 {
+      font-weight: 700;
+      margin: 0 0 20px 0;
+      font-size: 1.7rem;
+      text-align: center;
+      color: var(--primary-color);
+      user-select: none;
+    }
+
+    .message {
+      font-size: 1rem;
+      margin-top: 12px;
+      font-weight: 600;
+      text-align: center;
+      user-select: none;
+    }
+
+    .message.error {
+      color: var(--error-color);
+    }
+
+    .message.success {
+      color: var(--success-color);
+    }
+
+    /* Form Controls */
+
+    input, button {
+      font-size: 1rem;
+      border-radius: 6px;
+      border: 1.5px solid var(--border-color);
+      padding: 10px 12px;
+      outline-offset: 2px;
+      outline-color: transparent;
+      font-family: var(--font-family);
+      transition: border-color 0.2s ease;
+      box-shadow: none;
+    }
+
+    input:focus, button:focus {
+      border-color: var(--primary-color);
+      outline-color: var(--primary-color);
+      box-shadow: 0 0 6px var(--primary-color);
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    input[disabled], button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button {
+      user-select: none;
+      cursor: pointer;
+      background-color: var(--primary-color);
+      color: white;
+      font-weight: 600;
+      border: none;
+      padding-left: 18px;
+      padding-right: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background-color: #0056b3;
+    }
+
+    button:active:not(:disabled) {
+      background-color: #003d80;
+    }
+
+    button.small {
+      padding: 6px 12px;
+      font-size: 0.95rem;
+    }
+
+    /* Layout and Spacing */
+
+    .form-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .form-row > * {
+      flex: 1 1 140px;
+      min-width: 140px;
+    }
+
+    .form-row.stretch > * {
+      flex: 1 1 100%;
+      min-width: auto;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    /* Table */
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 18px;
+      user-select: none;
+      font-size: 0.95rem;
+    }
+
+    thead {
+      background: var(--primary-color);
+      color: white;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      text-align: center;
+    }
+
+    tbody tr:hover {
+      background-color: #e9f3ff;
+    }
+
+    td.actions button {
+      background-color: var(--error-color);
+      padding: 6px 12px;
+      font-weight: 700;
+      border-radius: 4px;
+      transition: background-color 0.25s ease;
+    }
+
+    td.actions button:hover:not(:disabled) {
+      background-color: #b02a37;
+    }
+
+    /* Responsive */
+
+    @media (max-width: 480px) {
+      .form-row {
+        flex-direction: column;
+      }
+      .form-row > * {
+        flex: 1 1 auto;
+        min-width: auto;
+      }
+      button, input {
+        width: 100%;
+      }
+      td, th {
+        font-size: 0.9rem;
+        padding: 8px 6px;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <div id="app" role="main" aria-live="polite" aria-label="Income tracker application">
+    <!-- Content injected by JS -->
+  </div>
+
+  <script>
+    (function(){ /* Full JS code here */ })();
+  </script>
+</body>
+</html>
